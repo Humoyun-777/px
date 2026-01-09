@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Market - API Mode</title>
+    <style>
+        :root {
+            --dark-bg: #050505;
+            --card-bg: #111;
+            --accent: #00d2ff;
+            --text-gray: #a0a0a0;
+            --border: #222;
+            --edit-color: #f1c40f;
+            --delete-color: #e74c3c;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: white;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .hidden { display: none !important; }
+
+        /* KIRISH */
+        #login-page { flex: 1; display: flex; justify-content: center; align-items: center; }
+        .login-box { background: var(--card-bg); padding: 40px; border-radius: 12px; border: 1px solid var(--border); width: 320px; text-align: center; }
+
+        input {
+            width: 100%; padding: 12px; margin: 10px 0; background: #1a1a1a;
+            border: 1px solid var(--border); color: white; border-radius: 6px; box-sizing: border-box;
+        }
+        input:focus { border-color: var(--accent); outline: none; }
+
+        .btn {
+            width: 100%; padding: 12px; background: var(--accent); border: none;
+            color: black; font-weight: bold; cursor: pointer; border-radius: 6px; margin-top: 10px;
+        }
+
+        .btn:disabled { background: #555; cursor: not-allowed; }
+
+        /* LAYOUT */
+        #admin-panel { display: flex; flex: 1; }
+        .sidebar { width: 260px; background: #0a0a0a; border-right: 1px solid var(--border); padding: 25px; }
+        .sidebar button {
+            width: 100%; background: none; border: none; color: var(--text-gray);
+            padding: 15px; text-align: left; cursor: pointer; font-size: 16px; transition: 0.2s;
+        }
+        .sidebar button.active { color: var(--accent); background: #111; border-radius: 8px; }
+
+        .main-content { flex: 1; padding: 40px; overflow-y: auto; }
+
+        /* GRID VA KARTALAR */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+        .product-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 15px; overflow: hidden; transition: 0.3s; }
+        .product-card:hover { border-color: var(--accent); transform: translateY(-5px); }
+
+        .img-container { width: 100%; height: 220px; background: #000; display: flex; justify-content: center; align-items: center; }
+        .product-card img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        .info { padding: 20px; }
+        .info h3 { margin: 0 0 10px; font-size: 20px; }
+        .price { color: var(--accent); font-size: 22px; font-weight: bold; margin-bottom: 10px; }
+        
+        .btn-group { display: flex; gap: 10px; margin-top: 15px; }
+        .btn-edit { background: var(--edit-color); color: black; flex: 1; padding: 10px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-delete { background: var(--delete-color); color: white; flex: 1; padding: 10px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+
+        .user-nav { padding: 20px 60px; background: #0a0a0a; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+
+    <div id="login-page">
+        <div class="login-box">
+            <h2 style="color: var(--accent)">MARKET TIZIMI</h2>
+            <input type="text" id="u-name" placeholder="Ism">
+            <input type="password" id="u-pass" placeholder="Parol">
+            <button class="btn" onclick="login()">KIRISH</button>
+        </div>
+    </div>
+
+    <div id="admin-panel" class="hidden">
+        <div class="sidebar">
+            <h2 style="color: var(--accent)">ADMIN PANEL</h2>
+            <button id="tab1" class="active" onclick="toggleTab('add')">✚ Mahsulot qo'shish</button>
+            <button id="tab2" onclick="toggleTab('list')">📦 Mahsulotlar</button>
+            <button onclick="location.reload()" style="color: var(--delete-color); margin-top: 30px;">Chiqish</button>
+        </div>
+        <div class="main-content">
+            <div id="add-view">
+                <h2 id="form-title">Yangi mahsulot qo'shish</h2>
+                <div style="max-width: 450px; background: #111; padding: 25px; border-radius: 12px; border: 1px solid #222;">
+                    <input type="hidden" id="p-id">
+                    <label>Rasm manzili (URL):</label>
+                    <input type="text" id="p-img" placeholder="https://...">
+                    <label>Nomi:</label>
+                    <input type="text" id="p-name" placeholder="Masalan: iPhone 15">
+                    <label>Narxi:</label>
+                    <input type="text" id="p-price" placeholder="Masalan: 12,000,000">
+                    <label>Soni:</label>
+                    <input type="number" id="p-qty" placeholder="Nechta bor?">
+                    <label>Uslubi (Turkum):</label>
+                    <input type="text" id="p-cat" placeholder="Texnika, Mebel...">
+                    <button id="save-btn" class="btn" onclick="saveProduct()">TIZIMGA QO'SHISH</button>
+                    <button id="cancel-btn" class="btn hidden" style="background: #333; color: white;" onclick="resetForm()">BEKOR QILISH</button>
+                </div>
+            </div>
+            <div id="list-view" class="hidden">
+                <h2>Barcha mahsulotlar</h2>
+                <div id="admin-grid" class="grid">Yuklanmoqda...</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="user-panel" class="hidden">
+        <div class="user-nav">
+            <h2 style="color: var(--accent)">TECH MARKET</h2>
+            <button class="btn" style="width: 120px;" onclick="location.reload()">CHIQUV</button>
+        </div>
+        <div style="padding: 40px 60px;">
+            <div id="user-grid" class="grid">Yuklanmoqda...</div>
+        </div>
+    </div>
+
+    <script>
+        // MockAPI manzili
+        const API_URL = "https://690b2ee56ad3beba00f3cf78.mockapi.io/Market";
+        let products = [];
+        let editMode = false;
+
+        // Ma'lumotlarni serverdan olish
+        async function fetchProducts() {
+            try {
+                const res = await fetch(API_URL);
+                products = await res.json();
+                render();
+            } catch (err) {
+                console.error("Xatolik:", err);
+            }
+        }
+
+        function login() {
+            const u = document.getElementById('u-name').value;
+            const p = document.getElementById('u-pass').value;
+            if(u === 'pela' && p === 'negir') {
+                document.getElementById('login-page').classList.add('hidden');
+                document.getElementById('admin-panel').classList.remove('hidden');
+                fetchProducts();
+            } else if(u === 'mayka' && p === 'maytab') {
+                document.getElementById('login-page').classList.add('hidden');
+                document.getElementById('user-panel').classList.remove('hidden');
+                fetchProducts();
+            } else { alert("Ma'lumot xato!"); }
+        }
+
+        function toggleTab(tab) {
+            document.getElementById('add-view').classList.toggle('hidden', tab !== 'add');
+            document.getElementById('list-view').classList.toggle('hidden', tab !== 'list');
+            document.getElementById('tab1').classList.toggle('active', tab === 'add');
+            document.getElementById('tab2').classList.toggle('active', tab === 'list');
+            if(tab === 'list') fetchProducts();
+        }
+
+        async function saveProduct() {
+            const id = document.getElementById('p-id').value;
+            const btn = document.getElementById('save-btn');
+            
+            const item = {
+                img: document.getElementById('p-img').value || 'https://via.placeholder.com/150',
+                name: document.getElementById('p-name').value,
+                price: document.getElementById('p-price').value,
+                qty: document.getElementById('p-qty').value,
+                cat: document.getElementById('p-cat').value
+            };
+
+            if(!item.name || !item.price) return alert("Nom va Narx majburiy!");
+            
+            btn.disabled = true;
+            btn.innerText = "SAQLANMOQDA...";
+
+            try {
+                if(editMode) {
+                    // TAHRIRLASH (PUT)
+                    await fetch(`${API_URL}/${id}`, {
+                        method: 'PUT',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(item)
+                    });
+                    alert("O'zgarishlar saqlandi!");
+                } else {
+                    // QO'SHISH (POST)
+                    await fetch(API_URL, {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(item)
+                    });
+                    alert("Mahsulot qo'shildi!");
+                }
+                resetForm();
+                await fetchProducts();
+                toggleTab('list');
+            } catch (err) {
+                alert("Xatolik yuz berdi!");
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function editProduct(id) {
+            const item = products.find(p => p.id == id);
+            document.getElementById('p-id').value = item.id;
+            document.getElementById('p-img').value = item.img;
+            document.getElementById('p-name').value = item.name;
+            document.getElementById('p-price').value = item.price;
+            document.getElementById('p-qty').value = item.qty;
+            document.getElementById('p-cat').value = item.cat;
+
+            document.getElementById('form-title').innerText = "Mahsulotni tahrirlash";
+            document.getElementById('save-btn').innerText = "SAQLASH";
+            document.getElementById('cancel-btn').classList.remove('hidden');
+            editMode = true;
+            toggleTab('add');
+        }
+
+        async function deleteItem(id) {
+            if(confirm("Haqiqatan ham o'chirmoqchimisiz?")) {
+                await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+                fetchProducts();
+            }
+        }
+
+        function resetForm() {
+            document.querySelectorAll('#add-view input').forEach(i => i.value = '');
+            document.getElementById('form-title').innerText = "Yangi mahsulot qo'shish";
+            document.getElementById('save-btn').innerText = "TIZIMGA QO'SHISH";
+            document.getElementById('cancel-btn').classList.add('hidden');
+            editMode = false;
+        }
+
+        function render() {
+            const agrid = document.getElementById('admin-grid');
+            const ugrid = document.getElementById('user-grid');
+            let ahtml = ''; let uhtml = '';
+
+            products.forEach(p => {
+                const base = `
+                    <div class="product-card">
+                        <div class="img-container"><img src="${p.img}" onerror="this.src='https://via.placeholder.com/150'"></div>
+                        <div class="info">
+                            <p style="text-transform: uppercase; font-size: 11px; color: var(--accent); font-weight: bold">${p.cat}</p>
+                            <h3>${p.name}</h3>
+                            <div class="price">${p.price} so'm</div>
+                            <p>Mavjud: ${p.qty} dona</p>
+                `;
+                ahtml += base + `
+                    <div class="btn-group">
+                        <button class="btn-edit" onclick="editProduct(${p.id})">Tahrirlash</button>
+                        <button class="btn-delete" onclick="deleteItem(${p.id})">O'chirish</button>
+                    </div>
+                </div></div>`;
+                
+                uhtml += base + `<button class="btn">SOTIB OLISH</button></div></div>`;
+            });
+
+            agrid.innerHTML = ahtml || "<p>Hozircha mahsulot yo'q.</p>";
+            ugrid.innerHTML = uhtml || "<p>Do'kon hozircha bo'sh.</p>";
+        }
+    </script>
+</body>
+</html>
