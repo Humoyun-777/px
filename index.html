@@ -148,11 +148,11 @@
         function login() {
             const u = document.getElementById('u-name').value;
             const p = document.getElementById('u-pass').value;
-            if(u === 'pela' && p === 'negir') {
+            if(u === 'admin' && p === 'negir') {
                 document.getElementById('login-page').classList.add('hidden');
                 document.getElementById('admin-panel').classList.remove('hidden');
                 fetchProducts();
-            } else if(u === 'mayka' && p === 'maytab') {
+            } else if(u === 'kiruvchi' && p === 'negir2') {
                 document.getElementById('login-page').classList.add('hidden');
                 document.getElementById('user-panel').classList.remove('hidden');
                 fetchProducts();
